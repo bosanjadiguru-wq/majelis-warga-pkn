@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Majelis Warga Desa - PPKn Kelas 4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+/* ============================================
+   1. CSS VARIABLES - Palet Pedesaan Kaltim
+   ============================================ */
+:root {
+  --hijau-daun: #3f6b3f;
+  --hijau-tua: #2d4a2d;
+  --hijau-muda: #8bb86e;
+  --hijau-sungai: #5a9e8f;
+  --cokelat-kayu: #6b4423;
+  --cokelat-muda: #a67b5b;
+  --cokelat-terang: #d4a373;
+  --kuning-hangat: #f4c430;
+  --kuning-muda: #f9dc78;
+  --merah-bata: #c1440e;
+  --merah-muda: #e07856;
+  --krem: #f5ecd9;
+  --krem-tua: #e8d9b5;
+  --putih: #fdfaf3;
+  --hitam: #2a1f14;
+  --emas: #d4a726;
+  --shadow: 0 8px 24px rgba(43, 25, 10, 0.18);
+  --shadow-hover: 0 12px 32px rgba(43, 25, 10, 0.28);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --font-judul: 'Fraunces', Georgia, serif;
+  --font-teks: 'Nunito', system-ui, sans-serif;
+}
+
+/* ============================================
+   2. RESET & BASE
+   ============================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow-x: hidden; }
+body {
+  font-family: var(--font-teks);
+  color: var(--hitam);
+  background: var(--krem);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-judul); color: var(--hijau-tua); line-height: 1.2; }
+
+/* ============================================
+   3. BACKGROUND LANDSCAPE KALTIM
+   ============================================ */
+.app-bg {
+  position: fixed; inset: 0; z-index: -2;
+  background: linear-gradient(180deg, #e8f0d8 0%, #f5ecd9 45%, #d4e4d4 100%);
+  overflow: hidden;
+}
+
+.bg-sungai {
+  position: fixed; bottom: 0; left: 0; width: 100%; height: 28vh;
+  z-index: -1; pointer-events: none;
+}
+
+.bg-pohon {
+  position: fixed; bottom: 18vh; left: 0; width: 100%; height: 40vh;
+  z-index: -1; pointer-events: none;
+}
+
+.bg-lamin {
+  position: fixed; top: 8vh; right: 2vw; width: 20vw; max-width: 240px;
+  z-index: -1; pointer-events: none; opacity: 0.85;
+}
+
+/* Animasi air sungai berkilau */
+.air-berkilau {
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.4) 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: kilau 6s ease-in-out infinite;
+  mix-blend-mode: overlay;
+}
+@keyframes kilau {
+  0%, 100% { background-position: -100% 0; }
+  50% { background-position: 200% 0; }
+}
+
+/* Canvas daun jatuh */
+#daunCanvas {
+  position: fixed; inset: 0;
+  z-index: -1; pointer-events: none;
+}
+
+/* Canvas confetti */
+#confettiCanvas {
+  position: fixed; inset: 0;
+  z-index: 9999; pointer-events: none;
+}
+
+/* ============================================
+   4. CONTAINER UTAMA
+   ============================================ */
+.app {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.layar { display: none; animation: fadeIn 0.6s ease; }
+.layar.aktif { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   5. HEADER + TOMBOL
+   ============================================ */
+.topbar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 20px;
+  background: rgba(253, 250, 243, 0.9);
+  backdrop-filter: blur(10px);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+  flex-wrap: wrap; gap: 10px;
+}
+
+.topbar-logo {
+  display: flex; align-items: center; gap: 12px;
+  font-family: var(--font-judul); font-weight: 900;
+  font-size: 1.1rem; color: var(--hijau-tua);
+}
+
+.topbar-logo svg { width: 40px; height: 40px; }
+
+.topbar-info {
+  display: flex; gap: 10px; align-items: center;
+  flex-wrap: wrap;
+}
+
+.skor-box, .nama-box {
+  padding: 8px 16px;
+  background: var(--kuning-muda);
+  border-radius: 24px;
+  font-weight: 700;
+  color: var(--cokelat-kayu);
+  font-size: 0.9rem;
+  border: 2px solid var(--kuning-hangat);
+}
+
+.btn-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: var(--putih);
+  border: 2px solid var(--cokelat-muda);
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+  font-weight: 800; color: var(--cokelat-kayu);
+}
+.btn-icon:hover {
+  background: var(--kuning-muda);
+  transform: scale(1.08);
+}
+
+/* ============================================
+   6. LAYAR PEMBUKA
+   ============================================ */
+.welcome-card {
+  max-width: 680px; margin: 40px auto;
+  background: rgba(253, 250, 243, 0.95);
+  border-radius: var(--radius);
+  padding: 40px 32px;
+  box-shadow: var(--shadow);
+  text-align: center;
+  position: relative;
+  border: 3px solid var(--cokelat-terang);
+}
+
+.welcome-card::before, .welcome-card::after {
+  content: '';
+  position: absolute; width: 60px; height: 60px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M30 5 L35 25 L55 30 L35 35 L30 55 L25 35 L5 30 L25 25 Z' fill='%23c1440e' opacity='0.4'/%3E%3C/svg%3E");
+  background-size: contain; background-repeat: no-repeat;
+}
+.welcome-card::before { top: -10px; left: -10px; }
+.welcome-card::after { bottom: -10px; right: -10px; transform: rotate(45deg); }
+
+.judul-utama {
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--hijau-tua), var(--merah-bata));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 8px;
+}
+
+.sub-judul {
+  font-family: var(--font-judul);
+  color: var(--cokelat-kayu);
+  font-size: 1.1rem;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.sapaan-pakrt {
+  display: flex; gap: 16px; align-items: center;
+  background: linear-gradient(135deg, var(--hijau-muda), var(--hijau-sungai));
+  color: white;
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 24px;
+  text-align: left;
+}
+.sapaan-pakrt svg { width: 60px; height: 60px; flex-shrink: 0; }
+.sapaan-pakrt p { font-size: 0.95rem; line-height: 1.5; }
+.sapaan-pakrt strong { font-weight: 800; }
+
+.form-input {
+  width: 100%;
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  border: 2px solid var(--cokelat-terang);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  background: var(--putih);
+  transition: all 0.2s;
+}
+.form-input:focus {
+  outline: none;
+  border-color: var(--hijau-daun);
+  box-shadow: 0 0 0 4px rgba(63, 107, 63, 0.15);
+}
+
+.btn-primer {
+  background: linear-gradient(135deg, var(--merah-bata), var(--merah-muda));
+  color: white;
+  padding: 14px 32px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: 0.3px;
+  transition: all 0.2s;
+  box-shadow: 0 4px 12px rgba(193, 68, 14, 0.3);
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.btn-primer:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(193, 68, 14, 0.4);
+}
+.btn-primer:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-sekunder {
+  background: var(--putih);
+  color: var(--cokelat-kayu);
+  border: 2px solid var(--cokelat-muda);
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  font-weight: 700;
+  transition: all 0.2s;
+}
+.btn-sekunder:hover {
+  background: var(--kuning-muda);
+  border-color: var(--kuning-hangat);
+}
+
+/* ============================================
+   7. PETA BABAK
+   ============================================ */
+.peta-judul {
+  text-align: center;
+  margin: 20px 0 40px;
+}
+.peta-judul h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); }
+.peta-judul p { color: var(--cokelat-kayu); margin-top: 8px; }
+
+.peta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.babak-kartu {
+  background: rgba(253, 250, 243, 0.95);
+  border-radius: var(--radius);
+  padding: 24px 20px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: all 0.3s;
+  position: relative;
+  border: 3px solid transparent;
+  min-height: 260px;
+  display: flex; flex-direction: column;
+}
+
+.babak-kartu.tersedia {
+  cursor: pointer;
+  border-color: var(--hijau-muda);
+}
+.babak-kartu.tersedia:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--kuning-hangat);
+}
+
+.babak-kartu.terkunci {
+  opacity: 0.65;
+  cursor: not-allowed;
+  background: var(--krem-tua);
+}
+.babak-kartu.selesai {
+  border-color: var(--kuning-hangat);
+  background: linear-gradient(180deg, var(--putih), var(--kuning-muda));
+}
+
+.babak-nomor {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--hijau-daun), var(--hijau-sungai));
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 900;
+  font-family: var(--font-judul);
+  font-size: 1.4rem;
+  margin: 0 auto 12px;
+  box-shadow: 0 4px 10px rgba(63, 107, 63, 0.3);
+}
+
+.babak-kartu.selesai .babak-nomor {
+  background: linear-gradient(135deg, var(--kuning-hangat), var(--emas));
+}
+
+.babak-ikon { font-size: 3rem; margin-bottom: 10px; }
+
+.babak-kartu h3 {
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+  color: var(--cokelat-kayu);
+}
+
+.babak-kartu p {
+  font-size: 0.9rem;
+  color: var(--hitam);
+  line-height: 1.5;
+  flex-grow: 1;
+}
+
+.gembok {
+  position: absolute; top: 10px; right: 10px;
+  background: var(--cokelat-kayu);
+  color: white;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.2rem;
+}
+
+.bintang {
+  position: absolute; top: 10px; right: 10px;
+  color: var(--kuning-hangat);
+  font-size: 1.4rem;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ============================================
+   8. LAYAR BABAK (UMUM)
+   ============================================ */
+.babak-header {
+  background: rgba(253, 250, 243, 0.95);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: var(--shadow);
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 16px;
+}
+
+.babak-header h2 { font-size: clamp(1.3rem, 2.5vw, 1.8rem); }
+.babak-header .progress-info {
+  background: var(--hijau-muda);
+  color: white;
+  padding: 6px 16px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.progress-bar {
+  width: 100%; height: 10px;
+  background: var(--krem-tua);
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--hijau-muda), var(--kuning-hangat));
+  border-radius: 10px;
+  transition: width 0.5s;
+}
+
+.babak-instruksi {
+  background: linear-gradient(135deg, var(--hijau-muda), var(--hijau-sungai));
+  color: white;
+  padding: 14px 20px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 20px;
+  font-weight: 600;
+  display: flex; gap: 12px; align-items: center;
+}
+
+/* ============================================
+   9. BABAK 1 - KARTU SITUASI
+   ============================================ */
+.kartu-situasi {
+  max-width: 720px;
+  margin: 0 auto;
+  background: rgba(253, 250, 243, 0.97);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.kartu-situasi .ikon-besar {
+  font-size: 6rem;
+  margin: 10px 0 16px;
+  display: inline-block;
+  animation: bobble 2.5s ease-in-out infinite;
+}
+@keyframes bobble {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.kartu-situasi h3 {
+  font-size: 1.4rem;
+  margin-bottom: 8px;
+}
+.kartu-situasi .deskripsi {
+  color: var(--cokelat-kayu);
+  margin-bottom: 24px;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.pilihan-ganda {
+  display: flex; gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.btn-pilihan {
+  flex: 1; min-width: 180px;
+  padding: 18px 24px;
+  border-radius: var(--radius-sm);
+  font-weight: 800;
+  font-size: 1.05rem;
+  border: 3px solid var(--cokelat-terang);
+  background: var(--putih);
+  color: var(--cokelat-kayu);
+  transition: all 0.25s;
+}
+.btn-pilihan:hover:not(:disabled) {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.btn-pilihan.ruukun:hover {
+  background: var(--hijau-muda);
+  color: white;
+  border-color: var(--hijau-daun);
+}
+.btn-pilihan.tidakruukun:hover {
+  background: var(--merah-muda);
+  color: white;
+  border-color: var(--merah-bata);
+}
+.btn-pilihan.benar {
+  background: var(--hijau-daun);
+  color: white;
+  border-color: var(--hijau-tua);
+}
+.btn-pilihan.salah {
+  background: var(--merah-bata);
+  color: white;
+  border-color: var(--merah-muda);
+}
+.btn-pilihan:disabled { cursor: not-allowed; }
+
+.feedback-box {
+  background: var(--kuning-muda);
+  border-left: 5px solid var(--kuning-hangat);
+  padding: 14px 18px;
+  border-radius: var(--radius-sm);
+  margin-top: 16px;
+  text-align: left;
+  animation: slideIn 0.4s ease;
+}
+.feedback-box.salah {
+  background: #fde2d8;
+  border-color: var(--merah-bata);
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateY(-10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================
+   10. BABAK 2 - DRAG & DROP
+   ============================================ */
+.drag-area {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+
+.kolom-drop {
+  background: rgba(253, 250, 243, 0.95);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  min-height: 180px;
+}
+.kolom-drop h3 {
+  text-align: center;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 14px;
+  color: white;
+}
+.kolom-drop.hak h3 { background: linear-gradient(135deg, var(--hijau-daun), var(--hijau-sungai)); }
+.kolom-drop.kewajiban h3 { background: linear-gradient(135deg, var(--merah-bata), var(--merah-muda)); }
+
+.zona-drop {
+  min-height: 100px;
+  border: 3px dashed var(--cokelat-terang);
+  border-radius: var(--radius-sm);
+  padding: 10px;
+  display: flex; flex-wrap: wrap; gap: 10px;
+  background: rgba(255,255,255,0.4);
+  transition: all 0.2s;
+}
+.zona-drop.over {
+  border-color: var(--kuning-hangat);
+  background: var(--kuning-muda);
+}
+
+.kartu-drag {
+  background: var(--putih);
+  border: 2px solid var(--cokelat-muda);
+  border-radius: var(--radius-sm);
+  padding: 12px 16px;
+  cursor: grab;
+  font-weight: 600;
+  user-select: none;
+  transition: all 0.2s;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.kartu-drag:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+.kartu-drag.dragging { opacity: 0.4; cursor: grabbing; }
+.kartu-drag.benar { background: var(--hijau-muda); color: white; border-color: var(--hijau-daun); }
+.kartu-drag.salah { background: var(--merah-muda); color: white; border-color: var(--merah-bata); }
+
+.pool-kartu {
+  background: rgba(253, 250, 243, 0.95);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex; flex-wrap: wrap; gap: 10px;
+  justify-content: center;
+  min-height: 80px;
+}
+
+/* ============================================
+   11. BABAK 3 - STUDI KASUS
+   ============================================ */
+.kasus-box {
+  max-width: 820px;
+  margin: 0 auto;
+  background: rgba(253, 250, 243, 0.97);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.kasus-visual {
+  background: linear-gradient(135deg, var(--cokelat-terang), var(--kuning-muda));
+  border-radius: var(--radius-sm);
+  padding: 30px;
+  margin-bottom: 20px;
+  text-align: center;
+  font-size: 4rem;
+}
+
+.kasus-teks {
+  font-size: 1.05rem;
+  line-height: 1.7;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: var(--krem);
+  border-radius: var(--radius-sm);
+  border-left: 4px solid var(--cokelat-muda);
+}
+
+.opsi-list { display: flex; flex-direction: column; gap: 12px; }
+.opsi-btn {
+  text-align: left;
+  padding: 16px 20px;
+  background: var(--putih);
+  border: 2px solid var(--cokelat-terang);
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  transition: all 0.2s;
+  display: flex; gap: 12px; align-items: start;
+}
+.opsi-btn:hover:not(:disabled) {
+  border-color: var(--hijau-muda);
+  background: var(--kuning-muda);
+  transform: translateX(4px);
+}
+.opsi-btn.benar {
+  background: var(--hijau-muda);
+  color: white;
+  border-color: var(--hijau-daun);
+}
+.opsi-btn.salah {
+  background: #fde2d8;
+  border-color: var(--merah-bata);
+}
+.opsi-huruf {
+  background: var(--hijau-daun);
+  color: white;
+  width: 30px; height: 30px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.opsi-btn.benar .opsi-huruf { background: var(--hijau-tua); }
+.opsi-btn.salah .opsi-huruf { background: var(--merah-bata); }
+
+/* ============================================
+   12. BABAK 4 - MUSYAWARAH (HOTS)
+   ============================================ */
+.musyawarah-box {
+  max-width: 860px;
+  margin: 0 auto;
+  background: rgba(253, 250, 243, 0.97);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+
+.langkah-box {
+  background: var(--krem);
+  border-radius: var(--radius-sm);
+  padding: 20px;
+  margin-bottom: 20px;
+  border-left: 4px solid var(--hijau-muda);
+}
+.langkah-box h4 {
+  color: var(--cokelat-kayu);
+  margin-bottom: 10px;
+  display: flex; align-items: center; gap: 10px;
+}
+.langkah-nomor {
+  width: 32px; height: 32px;
+  background: var(--hijau-daun);
+  color: white;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.textarea-usul {
+  width: 100%;
+  min-height: 120px;
+  padding: 14px;
+  border: 2px solid var(--cokelat-terang);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 1rem;
+  resize: vertical;
+  background: var(--putih);
+  line-height: 1.5;
+}
+.textarea-usul:focus {
+  outline: none;
+  border-color: var(--hijau-daun);
+  box-shadow: 0 0 0 4px rgba(63, 107, 63, 0.15);
+}
+
+.kata-counter {
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--cokelat-muda);
+  margin-top: 6px;
+}
+.kata-counter.cukup { color: var(--hijau-daun); font-weight: 700; }
+
+.rubrik {
+  background: var(--kuning-muda);
+  border-radius: var(--radius-sm);
+  padding: 14px 18px;
+  margin-top: 12px;
+  font-size: 0.9rem;
+}
+.rubrik h5 {
+  color: var(--cokelat-kayu);
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.rubrik ul { padding-left: 20px; }
+.rubrik li { margin-bottom: 4px; }
+
+/* ============================================
+   13. LAYAR SERTIFIKAT
+   ============================================ */
+.sertifikat {
+  max-width: 860px;
+  margin: 30px auto;
+  background: var(--putih);
+  border: 8px double var(--emas);
+  border-radius: var(--radius);
+  padding: 40px 30px;
+  text-align: center;
+  position: relative;
+  box-shadow: var(--shadow-hover);
+  background-image:
+    radial-gradient(circle at 10% 10%, rgba(244,196,48,0.1), transparent 40%),
+    radial-gradient(circle at 90% 90%, rgba(193,68,14,0.1), transparent 40%);
+}
+
+.sertifikat::before {
+  content: '';
+  position: absolute; inset: 10px;
+  border: 2px solid var(--cokelat-terang);
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+.sertifikat h1 {
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+  color: var(--emas);
+  margin-bottom: 8px;
+}
+.sertifikat .subjudul {
+  color: var(--cokelat-kayu);
+  margin-bottom: 24px;
+  font-family: var(--font-judul);
+  font-style: italic;
+}
+
+.lencana {
+  width: 120px; height: 120px;
+  margin: 0 auto 20px;
+  background: radial-gradient(circle, var(--kuning-hangat), var(--emas));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 4rem;
+  box-shadow: 0 8px 24px rgba(212, 167, 38, 0.4);
+  animation: spinIn 1s ease;
+  border: 4px solid var(--kuning-muda);
+}
+@keyframes spinIn {
+  from { transform: rotate(-360deg) scale(0); opacity: 0; }
+  to { transform: rotate(0) scale(1); opacity: 1; }
+}
+
+.sertifikat .nama-peserta {
+  font-family: var(--font-judul);
+  font-size: clamp(1.5rem, 3vw, 2.2rem);
+  color: var(--merah-bata);
+  font-weight: 900;
+  margin: 16px 0;
+  padding: 10px;
+  border-bottom: 2px solid var(--cokelat-terang);
+}
+
+.ringkasan-skor {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+.ringkasan-item {
+  background: var(--krem);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+}
+.ringkasan-item .angka {
+  font-family: var(--font-judul);
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: var(--hijau-daun);
+}
+.ringkasan-item .label {
+  font-size: 0.8rem;
+  color: var(--cokelat-kayu);
+  font-weight: 600;
+}
+
+.usulan-murid {
+  background: var(--kuning-muda);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-top: 20px;
+  text-align: left;
+}
+.usulan-murid h4 {
+  color: var(--cokelat-kayu);
+  margin-bottom: 8px;
+}
+.usulan-murid blockquote {
+  font-style: italic;
+  color: var(--hitam);
+  border-left: 3px solid var(--cokelat-muda);
+  padding-left: 12px;
+}
+
+.ttd-bar {
+  display: flex; justify-content: space-around;
+  margin-top: 30px;
+  flex-wrap: wrap; gap: 16px;
+}
+.ttd-item { text-align: center; font-size: 0.9rem; }
+.ttd-item .ttd-nama {
+  font-weight: 800;
+  color: var(--cokelat-kayu);
+  font-family: var(--font-judul);
+  font-size: 1.1rem;
+  margin-top: 6px;
+}
+
+/* ============================================
+   14. FOOTER KREDIT
+   ============================================ */
+.kredit {
+  text-align: center;
+  padding: 20px;
+  margin-top: 20px;
+  color: var(--cokelat-kayu);
+  font-size: 0.85rem;
+  background: rgba(253, 250, 243, 0.7);
+  border-radius: var(--radius-sm);
+  backdrop-filter: blur(6px);
+}
+.kredit strong { color: var(--merah-bata); }
+
+/* ============================================
+   15. RESPONSIF
+   ============================================ */
+@media (min-width: 768px) {
+  .drag-area { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+  .app { padding: 12px; }
+  .topbar { padding: 10px 14px; }
+  .topbar-logo { font-size: 0.95rem; }
+  .topbar-logo svg { width: 32px; height: 32px; }
+  .skor-box, .nama-box { padding: 6px 12px; font-size: 0.8rem; }
+  .welcome-card { padding: 28px 20px; }
+  .sapaan-pakrt { flex-direction: column; text-align: center; }
+  .babak-header { padding: 18px; }
+  .kartu-situasi, .kasus-box, .musyawarah-box { padding: 20px; }
+  .kartu-situasi .ikon-besar { font-size: 4.5rem; }
+  .btn-pilihan { min-width: 140px; font-size: 0.95rem; padding: 14px 16px; }
+  .sertifikat { padding: 30px 20px; }
+  .lencana { width: 90px; height: 90px; font-size: 3rem; }
+}
+
+/* PID 4K - scale up */
+@media (min-width: 2500px) {
+  .app { max-width: 2200px; padding: 40px; }
+  body { font-size: 22px; }
+  .kartu-situasi .ikon-besar { font-size: 8rem; }
+  .welcome-card { padding: 60px 50px; }
+}
+
+/* ============================================
+   16. UTILITAS
+   ============================================ */
+.text-center { text-align: center; }
+.mt-20 { margin-top: 20px; }
+.mb-20 { margin-bottom: 20px; }
+.gap-12 { gap: 12px; }
+.flex-center { display: flex; justify-content: center; align-items: center; gap: 10px; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- ============================================
+     BACKGROUND LANDSCAPE KALTIM
+     ============================================ -->
+<div class="app-bg"></div>
+
+<!-- Latar belakang Rumah Lamin -->
+<svg class="bg-lamin" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Tiang rumah panjang -->
+  <rect x="30" y="120" width="6" height="110" fill="#6b4423"/>
+  <rect x="80" y="120" width="6" height="110" fill="#6b4423"/>
+  <rect x="130" y="120" width="6" height="110" fill="#6b4423"/>
+  <rect x="170" y="120" width="6" height="110" fill="#6b4423"/>
+  <!-- Lantai -->
+  <rect x="20" y="115" width="160" height="10" fill="#a67b5b"/>
+  <!-- Dinding -->
+  <rect x="25" y="60" width="150" height="60" fill="#d4a373"/>
+  <!-- Motif Dayak pada dinding -->
+  <path d="M40 75 L55 90 L40 105 L55 90 Z" fill="#c1440e" opacity="0.7"/>
+  <circle cx="100" cy="90" r="8" fill="none" stroke="#c1440e" stroke-width="2"/>
+  <path d="M145 75 L160 90 L145 105 L160 90 Z" fill="#c1440e" opacity="0.7"/>
+  <!-- Atap -->
+  <polygon points="10,65 100,10 190,65" fill="#8b4513"/>
+  <polygon points="20,65 100,15 180,65" fill="#a67b5b"/>
+  <!-- Ujung atap runcing khas -->
+  <polygon points="90,12 100,2 110,12" fill="#6b4423"/>
+</svg>
+
+<!-- Latar belakang pohon & sawah -->
+<svg class="bg-pohon" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <!-- Gunung jauh -->
+  <polygon points="0,200 200,50 400,180 600,80 800,190 1000,60 1200,200 1200,300 0,300" fill="#9bb89a" opacity="0.6"/>
+  <!-- Sawah terasering -->
+  <path d="M0 280 Q 300 260 600 280 T 1200 280 L 1200 400 L 0 400 Z" fill="#8bb86e" opacity="0.8"/>
+  <path d="M0 310 Q 300 295 600 310 T 1200 310 L 1200 400 L 0 400 Z" fill="#a8c88a" opacity="0.9"/>
+  <!-- Pohon-pohon -->
+  <g transform="translate(80,180)">
+    <rect x="-4" y="0" width="8" height="40" fill="#6b4423"/>
+    <circle cx="0" cy="-10" r="30" fill="#3f6b3f"/>
+    <circle cx="-15" cy="-20" r="22" fill="#5a8b4a"/>
+    <circle cx="15" cy="-15" r="24" fill="#3f6b3f"/>
+  </g>
+  <g transform="translate(280,160)">
+    <rect x="-5" y="0" width="10" height="50" fill="#6b4423"/>
+    <circle cx="0" cy="-15" r="35" fill="#2d4a2d"/>
+    <circle cx="-18" cy="-25" r="26" fill="#3f6b3f"/>
+    <circle cx="18" cy="-20" r="28" fill="#3f6b3f"/>
+  </g>
+  <g transform="translate(520,175)">
+    <rect x="-4" y="0" width="8" height="35" fill="#6b4423"/>
+    <circle cx="0" cy="-12" r="28" fill="#5a8b4a"/>
+  </g>
+  <g transform="translate(880,170)">
+    <rect x="-5" y="0" width="10" height="45" fill="#6b4423"/>
+    <circle cx="0" cy="-18" r="32" fill="#3f6b3f"/>
+    <circle cx="20" cy="-10" r="24" fill="#5a8b4a"/>
+  </g>
+  <g transform="translate(1080,165)">
+    <rect x="-4" y="0" width="8" height="40" fill="#6b4423"/>
+    <circle cx="0" cy="-15" r="30" fill="#2d4a2d"/>
+    <circle cx="-15" cy="-22" r="22" fill="#5a8b4a"/>
+  </g>
+</svg>
+
+<!-- Sungai Mahakam -->
+<svg class="bg-sungai" viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradSungai" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5a9e8f"/>
+      <stop offset="100%" stop-color="#3a7068"/>
+    </linearGradient>
+  </defs>
+  <path d="M0 40 Q 300 10 600 40 T 1200 40 L 1200 300 L 0 300 Z" fill="url(#gradSungai)"/>
+  <!-- Riak air -->
+  <path d="M0 80 Q 200 70 400 80 T 800 80 T 1200 80" stroke="#7bb8a8" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <path d="M0 130 Q 250 115 500 130 T 1000 130 T 1200 130" stroke="#a8d8c8" stroke-width="1" fill="none" opacity="0.4"/>
+  <path d="M0 180 Q 300 165 600 180 T 1200 180" stroke="#7bb8a8" stroke-width="1.5" fill="none" opacity="0.5"/>
+  <path d="M0 240 Q 400 225 800 240 T 1200 240" stroke="#a8d8c8" stroke-width="1" fill="none" opacity="0.4"/>
+  <!-- Kilauan animasi -->
+  <rect class="air-berkilau" x="0" y="0" width="1200" height="300" fill="rgba(255,255,255,0.1)"/>
+</svg>
+
+<canvas id="daunCanvas"></canvas>
+<canvas id="confettiCanvas"></canvas>
+
+<!-- ============================================
+     APP CONTAINER
+     ============================================ -->
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="20" cy="20" r="19" fill="#3f6b3f" stroke="#2d4a2d" stroke-width="2"/>
+        <path d="M10 22 L20 12 L30 22 L26 22 L26 30 L14 30 L14 22 Z" fill="#f4c430"/>
+        <rect x="18" y="24" width="4" height="6" fill="#6b4423"/>
+        <circle cx="20" cy="18" r="2" fill="#c1440e"/>
+      </svg>
+      <span data-i18n="appNama">Majelis Warga Desa</span>
+    </div>
+    <div class="topbar-info">
+      <div class="nama-box hidden" id="namaBox">
+        <span data-i18n="hai">Hai</span>, <span id="namaPengguna"></span>
+      </div>
+      <div class="skor-box hidden" id="skorBox">
+        ⭐ <span data-i18n="skor">Skor</span>: <span id="skorAngka">0</span>
+      </div>
+      <button class="btn-icon" id="btnBahasa" title="Toggle Bahasa">🌐</button>
+      <button class="btn-icon" id="btnMute" title="Toggle Suara">🔊</button>
+    </div>
+  </div>
+
+  <!-- LAYAR PEMBUKA -->
+  <div class="layar aktif" id="layarSelamat">
+    <div class="welcome-card">
+      <h1 class="judul-utama" data-i18n="judulUtama">Selamat Datang di Majelis Warga!</h1>
+      <p class="sub-judul" data-i18n="subJudul">Petualangan seru di Desa Tepian Mahakam</p>
+
+      <div class="sapaan-pakrt">
+        <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
+          <!-- Pak RT -->
+          <circle cx="30" cy="25" r="13" fill="#f4c9a0"/>
+          <path d="M15 18 Q 30 5 45 18 L 45 22 L 15 22 Z" fill="#2d4a2d"/>
+          <circle cx="25" cy="26" r="1.5" fill="#2a1f14"/>
+          <circle cx="35" cy="26" r="1.5" fill="#2a1f14"/>
+          <path d="M26 32 Q 30 35 34 32" stroke="#2a1f14" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M22 30 Q 23 31 24 30" stroke="#2a1f14" stroke-width="1" fill="none"/>
+          <!-- Badan -->
+          <path d="M18 42 Q 18 38 22 37 L 38 37 Q 42 38 42 42 L 42 58 L 18 58 Z" fill="#f4c430"/>
+          <rect x="26" y="42" width="8" height="12" fill="#c1440e"/>
+          <!-- Kancing -->
+          <circle cx="30" cy="46" r="1" fill="#2a1f14"/>
+          <circle cx="30" cy="51" r="1" fill="#2a1f14"/>
+        </svg>
+        <p>
+          <strong data-i18n="sapaanPakRT">Pak RT</strong>: <span data-i18n="teksPakRT">"Halo, warga muda! Desa kita butuh bantuanmu menyelesaikan masalah lewat musyawarah. Siap membantu?"</span>
+        </p>
+      </div>
+
+      <input type="text" class="form-input" id="inputNama" maxlength="30" data-placeholder-i18n="phNama" placeholder="Nama lengkapmu">
+      <input type="text" class="form-input" id="inputSekolah" maxlength="50" data-placeholder-i18n="phSekolah" placeholder="Nama sekolah">
+      <input type="text" class="form-input" id="inputKelas" maxlength="20" data-placeholder-i18n="phKelas" placeholder="Kelas (mis. 4A)">
+
+      <button class="btn-primer mt-20" id="btnMulai">
+        <span data-i18n="mulai">Mulai Petualangan</span> →
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYAR PETA BABAK -->
+  <div class="layar" id="layarPeta">
+    <div class="peta-judul">
+      <h2 data-i18n="pilihBabak">Pilih Babak Musyawarah</h2>
+      <p data-i18n="pilihSub">Selesaikan secara berurutan dari Babak 1 hingga 4</p>
+    </div>
+
+    <div class="peta-grid" id="petaGrid">
+      <!-- Babak diisi JS -->
+    </div>
+
+    <div class="text-center">
+      <button class="btn-sekunder" id="btnSertifikat">
+        🏆 <span data-i18n="lihatSertifikat">Lihat Sertifikat Akhir</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYAR BABAK 1: Kartu Situasi -->
+  <div class="layar" id="layarBabak1">
+    <div class="babak-header">
+      <div>
+        <h2><span data-i18n="babak">Babak</span> 1: <span data-i18n="judulB1">Mengenal Hidup Rukun</span></h2>
+        <div class="progress-bar"><div class="progress-fill" id="progB1" style="width:0%"></div></div>
+      </div>
+      <div class="progress-info"><span data-i18n="kartu">Kartu</span> <span id="idxB1">1</span>/6</div>
+    </div>
+    <div class="babak-instruksi">
+      🌿 <span data-i18n="instrB1">Perhatikan situasi di bawah. Menurutmu, ini contoh hidup rukun atau tidak?</span>
+    </div>
+    <div class="kartu-situasi" id="kartuB1">
+      <!-- Diisi JS -->
+    </div>
+  </div>
+
+  <!-- LAYAR BABAK 2: Drag & Drop -->
+  <div class="layar" id="layarBabak2">
+    <div class="babak-header">
+      <div>
+        <h2><span data-i18n="babak">Babak</span> 2: <span data-i18n="judulB2">Hak & Kewajiban Warga</span></h2>
+        <div class="progress-bar"><div class="progress-fill" id="progB2" style="width:0%"></div></div>
+      </div>
+      <div class="progress-info"><span data-i18n="benar">Benar</span>: <span id="hitungB2">0</span>/8</div>
+    </div>
+    <div class="babak-instruksi">
+      ⚖️ <span data-i18n="instrB2">Seret setiap kartu ke kolom yang tepat: HAK (yang kamu dapatkan) atau KEWAJIBAN (yang harus kamu lakukan).</span>
+    </div>
+
+    <div class="drag-area">
+      <div class="kolom-drop hak">
+        <h3 data-i18n="hak">🎁 HAK (Yang Aku Dapatkan)</h3>
+        <div class="zona-drop" data-jenis="hak" id="zonaHak"></div>
+      </div>
+      <div class="kolom-drop kewajiban">
+        <h3 data-i18n="kewajiban">✅ KEWAJIBAN (Yang Harus Kulakukan)</h3>
+        <div class="zona-drop" data-jenis="kewajiban" id="zonaKewajiban"></div>
+      </div>
+    </div>
+
+    <div class="mt-20">
+      <h4 style="color:var(--cokelat-kayu); margin-bottom:10px;" data-i18n="kartuTersedia">Kartu yang belum dipilah:</h4>
+      <div class="pool-kartu" id="poolKartu"></div>
+    </div>
+
+    <div class="text-center mt-20">
+      <button class="btn-primer hidden" id="btnLanjutB2">
+        <span data-i18n="lanjut">Lanjut ke Babak Berikutnya</span> →
+      </button>
+    </div>
+  </div>
+
+  <!-- LAYAR BABAK 3: Studi Kasus -->
+  <div class="layar" id="layarBabak3">
+    <div class="babak-header">
+      <div>
+        <h2><span data-i18n="babak">Babak</span> 3: <span data-i18n="judulB3">Menganalisis Konflik</span></h2>
+        <div class="progress-bar"><div class="progress-fill" id="progB3" style="width:0%"></div></div>
+      </div>
+      <div class="progress-info"><span data-i18n="kasus">Kasus</span> <span id="idxB3">1</span>/3</div>
+    </div>
+    <div class="babak-instruksi">
+      🔍 <span data-i18n="instrB3">Analisis setiap konflik dan pilih jawaban yang paling tepat beserta alasannya.</span>
+    </div>
+    <div class="kasus-box" id="kasusBox">
+      <!-- Diisi JS -->
+    </div>
+  </div>
+
+  <!-- LAYAR BABAK 4: Musyawarah HOTS -->
+  <div class="layar" id="layarBabak4">
+    <div class="babak-header">
+      <div>
+        <h2><span data-i18n="babak">Babak</span> 4: <span data-i18n="judulB4">Sidang Musyawarah</span></h2>
+      </div>
+      <div class="progress-info">🔥 HOTS</div>
+    </div>
+    <div class="babak-instruksi">
+      🗣️ <span data-i18n="instrB4">Waktunya menjadi warga teladan! Rumuskan solusi untuk masalah desa dan pilih keputusan musyawarah paling adil.</span>
+    </div>
+
+    <div class="musyawarah-box">
+      <div class="kasus-visual">🗑️🌊</div>
+      <h3 style="text-align:center; margin-bottom:12px;" data-i18n="masalahDesa">Masalah: Sampah Menumpuk di Tepi Sungai Mahakam</h3>
+      <p style="text-align:center; color:var(--cokelat-kayu); margin-bottom:20px;" data-i18n="deskMasalah">Warga desa mengeluh. Sampah plastik menumpuk di tepi sungai, membuat air keruh dan ikan-ikan sulit hidup. Gotong royong rutin belum cukup.</p>
+
+      <div class="langkah-box">
+        <h4>
+          <span class="langkah-nomor">1</span>
+          <span data-i18n="langkah1Judul">Tuliskan Usulan Solusimu</span>
+        </h4>
+        <textarea class="textarea-usul" id="usulMurid" data-placeholder-i18n="phUsul" placeholder="Tuliskan minimal 20 kata berisi usulanmu beserta alasannya. Contoh: Menurut saya, desa perlu..."></textarea>
+        <div class="kata-counter" id="kataCounter" data-i18n-template="kata">Kata: 0 / minimal 20</div>
+        <div class="rubrik">
+          <h5 data-i18n="rubrikJudul">📋 Rubrik Penilaian:</h5>
+          <ul>
+            <li data-i18n="rubrik1"><strong>Kejelasan</strong> — Ide mudah dipahami</li>
+            <li data-i18n="rubrik2"><strong>Alasan</strong> — Ada penjelasan mengapa solusi itu baik</li>
+            <li data-i18n="rubrik3"><strong>Keberpihakan</strong> — Memperhatikan kepentingan semua warga</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="langkah-box">
+        <h4>
+          <span class="langkah-nomor">2</span>
+          <span data-i18n="langkah2Judul">Pilih Keputusan Musyawarah Paling Adil</span>
+        </h4>
+        <div class="opsi-list" id="opsiMusyawarah">
+          <!-- Diisi JS -->
+        </div>
+      </div>
+
+      <div class="langkah-box">
+        <h4>
+          <span class="langkah-nomor">3</span>
+          <span data-i18n="langkah3Judul">Jelaskan Mengapa Pilihanmu Paling Adil</span>
+        </h4>
+        <textarea class="textarea-usul" id="alasanMusyawarah" data-placeholder-i18n="phAlasan" placeholder="Tuliskan alasanmu memilih opsi tersebut. Minimal 15 kata."></textarea>
+        <div class="kata-counter" id="alasanCounter" data-i18n-template="alasan">Kata: 0 / minimal 15</div>
+      </div>
+
+      <div class="text-center">
+        <button class="btn-primer" id="btnSelesaiB4">
+          🎉 <span data-i18n="selesai">Selesaikan Babak Ini</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYAR SERTIFIKAT -->
+  <div class="layar" id="layarSertifikat">
+    <div class="sertifikat">
+      <div class="lencana">🏆</div>
+      <h1 data-i18n="judulSertifikat">Sertifikat Warga Teladan</h1>
+      <p class="subjudul" data-i18n="subSertifikat">Diberikan kepada warga muda yang telah menyelesaikan Majelis Warga Desa</p>
+
+      <div class="nama-peserta" id="namaSertifikat">—</div>
+
+      <p data-i18n="asalSekolah">Asal Sekolah</p>
+      <p style="font-weight:700; color:var(--cokelat-kayu);" id="sekolahSertifikat">—</p>
+      <p style="font-size:0.9rem; color:var(--cokelat-muda); margin-top:4px;" id="kelasSertifikat">—</p>
+
+      <div class="ringkasan-skor">
+        <div class="ringkasan-item">
+          <div class="angka" id="totalSkor">0</div>
+          <div class="label" data-i18n="totalSkor">Total Skor</div>
+        </div>
+        <div class="ringkasan-item">
+          <div class="angka" id="jmlBabak">0/4</div>
+          <div class="label" data-i18n="babakSelesai">Babak Selesai</div>
+        </div>
+        <div class="ringkasan-item">
+          <div class="angka">🌟</div>
+          <div class="label" data-i18n="lencana">Lencana</div>
+        </div>
+      </div>
+
+      <div class="usulan-murid" id="usulanMuridBox">
+        <h4 data-i18n="judulUsulan">💡 Usulan Musyawarahmu:</h4>
+        <blockquote id="isiUsulan">—</blockquote>
+        <p style="margin-top:10px; font-size:0.85rem; color:var(--cokelat-kayu);" data-i18n="alasanLabel">Alasan:</p>
+        <blockquote id="isiAlasan">—</blockquote>
+      </div>
+
+      <div class="ttd-bar">
+        <div class="ttd-item">
+          <div>_____________</div>
+          <div class="ttd-nama">Pak RT</div>
+          <div style="font-size:0.8rem;" data-i18n="ketuaRT">Ketua RT</div>
+        </div>
+        <div class="ttd-item">
+          <div>_____________</div>
+          <div class="ttd-nama">Guru PPKn</div>
+          <div style="font-size:0.8rem;" data-i18n="waliKelas">Wali Kelas 4</div>
+        </div>
+      </div>
+
+      <p style="margin-top:20px; font-size:0.85rem; color:var(--cokelat-muda);" id="tglSertifikat"></p>
+    </div>
+
+    <div class="text-center mt-20">
+      <button class="btn-sekunder" id="btnMainLagi">
+        🔄 <span data-i18n="mainLagi">Main Lagi</span>
+      </button>
+      <button class="btn-primer" id="btnCetak" style="margin-left:10px;">
+        🖨️ <span data-i18n="cetak">Cetak Sertifikat</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- KREDIT -->
+  <div class="kredit">
+    <strong data-i18n="mapelKredit">PPKn</strong> · <span data-i18n="jenjangKredit">SD Kelas 4 (Fase B)</span> · <span data-i18n="topikKredit">Hidup Rukun & Musyawarah Mufakat</span><br>
+    <span data-i18n="creditMPI">Dibangun oleh @aksara_edukasindo dan @bosan_jadi_guru</span><br>
+    <span data-i18n="creditPenutup">Dibuat untuk pembelajaran mendalam</span>
+  </div>
+</div>
+
+<script>
+/* ============================================
+   1. SISTEM i18n DWIBAHASA
+   ============================================ */
+const I18N = {
+  id: {
+    appNama: "Majelis Warga Desa",
+    hai: "Hai",
+    skor: "Skor",
+    judulUtama: "Selamat Datang di Majelis Warga!",
+    subJudul: "Petualangan seru di Desa Tepian Mahakam",
+    sapaanPakRT: "Pak RT",
+    teksPakRT: "Halo, warga muda! Desa kita butuh bantuanmu menyelesaikan masalah lewat musyawarah. Siap membantu?",
+    phNama: "Nama lengkapmu",
+    phSekolah: "Nama sekolah",
+    phKelas: "Kelas (mis. 4A)",
+    mulai: "Mulai Petualangan",
+    pilihBabak: "Pilih Babak Musyawarah",
+    pilihSub: "Selesaikan secara berurutan dari Babak 1 hingga 4",
+    lihatSertifikat: "Lihat Sertifikat Akhir",
+    babak: "Babak",
+    kartu: "Kartu",
+    benar: "Benar",
+    judulB1: "Mengenal Hidup Rukun",
+    instrB1: "Perhatikan situasi di bawah. Menurutmu, ini contoh hidup rukun atau tidak?",
+    judulB2: "Hak & Kewajiban Warga",
+    instrB2: "Seret setiap kartu ke kolom yang tepat: HAK (yang kamu dapatkan) atau KEWAJIBAN (yang harus kamu lakukan).",
+    hak: "🎁 HAK (Yang Aku Dapatkan)",
+    kewajiban: "✅ KEWAJIBAN (Yang Harus Kulakukan)",
+    kartuTersedia: "Kartu yang belum dipilah:",
+    lanjut: "Lanjut ke Babak Berikutnya",
+    judulB3: "Menganalisis Konflik",
+    instrB3: "Analisis setiap konflik dan pilih jawaban yang paling tepat beserta alasannya.",
+    kasus: "Kasus",
+    judulB4: "Sidang Musyawarah",
+    instrB4: "Waktunya menjadi warga teladan! Rumuskan solusi untuk masalah desa dan pilih keputusan musyawarah paling adil.",
+    masalahDesa: "Masalah: Sampah Menumpuk di Tepi Sungai Mahakam",
+    deskMasalah: "Warga desa mengeluh. Sampah plastik menumpuk di tepi sungai, membuat air keruh dan ikan-ikan sulit hidup. Gotong royong rutin belum cukup.",
+    langkah1Judul: "Tuliskan Usulan Solusimu",
+    phUsul: "Tuliskan minimal 20 kata berisi usulanmu beserta alasannya. Contoh: Menurut saya, desa perlu...",
+    rubrikJudul: "📋 Rubrik Penilaian:",
+    rubrik1: "<strong>Kejelasan</strong> — Ide mudah dipahami",
+    rubrik2: "<strong>Alasan</strong> — Ada penjelasan mengapa solusi itu baik",
+    rubrik3: "<strong>Keberpihakan</strong> — Memperhatikan kepentingan semua warga",
+    langkah2Judul: "Pilih Keputusan Musyawarah Paling Adil",
+    langkah3Judul: "Jelaskan Mengapa Pilihanmu Paling Adil",
+    phAlasan: "Tuliskan alasanmu memilih opsi tersebut. Minimal 15 kata.",
+    selesai: "Selesaikan Babak Ini",
+    judulSertifikat: "Sertifikat Warga Teladan",
+    subSertifikat: "Diberikan kepada warga muda yang telah menyelesaikan Majelis Warga Desa",
+    asalSekolah: "Asal Sekolah",
+    totalSkor: "Total Skor",
+    babakSelesai: "Babak Selesai",
+    lencana: "Lencana",
+    judulUsulan: "💡 Usulan Musyawarahmu:",
+    alasanLabel: "Alasan:",
+    ketuaRT: "Ketua RT",
+    waliKelas: "Wali Kelas 4",
+    mainLagi: "Main Lagi",
+    cetak: "Cetak Sertifikat",
+    mapelKredit: "PPKn",
+    jenjangKredit: "SD Kelas 4 (Fase B)",
+    topikKredit: "Hidup Rukun & Musyawarah Mufakat",
+    creditMPI: "Dibangun oleh @aksara_edukasindo dan @bosan_jadi_guru",
+    creditPenutup: "Dibuat untuk pembelajaran mendalam",
+    // Babak 1
+    rukun: "✅ Rukun",
+    tidakRukun: "❌ Tidak Rukun",
+    benarJawaban: "Benar!",
+    salahJawaban: "Kurang tepat.",
+    lanjutKartu: "Lanjut →",
+    selesaiB1: "Selesai Babak 1! 🎉",
+    // Babak 3
+    benarAnalisis: "Tepat sekali! 🎯",
+    salahAnalisis: "Belum tepat. Coba perhatikan kembali hak dan kewajiban masing-masing pihak.",
+    // Babak 4
+    opsiMusyawarah: [
+      { teks: "A. Melarang semua warga membuang sampah di sungai dan mendenda yang melanggar", benar: false, alasan: "Cenderung otoriter dan tidak mendengarkan warga." },
+      { teks: "B. Mengadakan gotong royong mingguan + membangun tempat sampah terpilah + memberi edukasi di sekolah", benar: true, alasan: "Melibatkan seluruh warga, menyelesaikan akar masalah, dan bersifat jangka panjang." },
+      { teks: "C. Meminta pemerintah saja yang membersihkan, warga tidak perlu repot", benar: false, alasan: "Tidak melibatkan tanggung jawab warga sebagai bagian dari desa." },
+      { teks: "D. Membakar sampah di tepi sungai agar cepat habis", benar: false, alasan: "Berbahaya bagi kesehatan dan lingkungan." }
+    ],
+    // Pesan umum
+    alertNama: "Silakan isi Nama, Sekolah, dan Kelas dulu ya!",
+    belumSelesai: "Selesaikan dulu Babak 1-3 untuk membuka sertifikat.",
+    belumUsul: "Tuliskan dulu usulanmu (minimal 20 kata) dan alasanmu (minimal 15 kata) ya!",
+    // Kata counter
+    kataTemplate: "Kata: {n} / minimal 20",
+    alasanTemplate: "Kata: {n} / minimal 15",
+    kataCukup: "✅ Cukup!",
+    alasanCukup: "✅ Cukup!"
+  },
+  en: {
+    appNama: "Village Assembly",
+    hai: "Hi",
+    skor: "Score",
+    judulUtama: "Welcome to the Village Assembly!",
+    subJudul: "An exciting adventure in Tepian Mahakam Village",
+    sapaanPakRT: "Mr. RT",
+    teksPakRT: "Hello, young citizen! Our village needs your help to solve problems through discussion. Ready to help?",
+    phNama: "Your full name",
+    phSekolah: "School name",
+    phKelas: "Class (e.g. 4A)",
+    mulai: "Start Adventure",
+    pilihBabak: "Choose a Discussion Round",
+    pilihSub: "Complete in order from Round 1 to 4",
+    lihatSertifikat: "View Final Certificate",
+    babak: "Round",
+    kartu: "Card",
+    benar: "Correct",
+    judulB1: "Knowing Harmony",
+    instrB1: "Look at the situation below. Is this an example of harmony or not?",
+    judulB2: "Rights & Duties of Citizens",
+    instrB2: "Drag each card to the correct column: RIGHT (what you get) or DUTY (what you must do).",
+    hak: "🎁 RIGHTS (What I Get)",
+    kewajiban: "✅ DUTIES (What I Must Do)",
+    kartuTersedia: "Unsorted cards:",
+    lanjut: "Continue to Next Round",
+    judulB3: "Analyzing Conflicts",
+    instrB3: "Analyze each conflict and choose the best answer with its reasoning.",
+    kasus: "Case",
+    judulB4: "Deliberation Session",
+    instrB4: "Time to be a model citizen! Propose a solution to the village problem and choose the fairest decision.",
+    masalahDesa: "Problem: Trash Piling Up on the Mahakam Riverbank",
+    deskMasalah: "Villagers are complaining. Plastic trash is piling up on the riverbank, making the water murky and fish struggling. Routine cooperation isn't enough.",
+    langkah1Judul: "Write Your Proposed Solution",
+    phUsul: "Write at least 20 words with your proposal and reasoning. Example: I think the village should...",
+    rubrikJudul: "📋 Grading Rubric:",
+    rubrik1: "<strong>Clarity</strong> — Ideas are easy to understand",
+    rubrik2: "<strong>Reasoning</strong> — Explains why the solution is good",
+    rubrik3: "<strong>Inclusivity</strong> — Considers all villagers' interests",
+    langkah2Judul: "Choose the Fairest Deliberation Decision",
+    langkah3Judul: "Explain Why Your Choice is Fairest",
+    phAlasan: "Write your reason for choosing that option. At least 15 words.",
+    selesai: "Complete This Round",
+    judulSertifikat: "Model Citizen Certificate",
+    subSertifikat: "Awarded to a young citizen who has completed the Village Assembly",
+    asalSekolah: "From School",
+    totalSkor: "Total Score",
+    babakSelesai: "Rounds Completed",
+    lencana: "Badge",
+    judulUsulan: "💡 Your Deliberation Proposal:",
+    alasanLabel: "Reason:",
+    ketuaRT: "RT Head",
+    waliKelas: "Grade 4 Teacher",
+    mainLagi: "Play Again",
+    cetak: "Print Certificate",
+    mapelKredit: "Civics (PPKn)",
+    jenjangKredit: "Elementary Grade 4 (Phase B)",
+    topikKredit: "Harmony & Consensus Deliberation",
+    creditMPI: "Built by @aksara_edukasindo and @bosan_jadi_guru",
+    creditPenutup: "Created for deep learning",
+    rukun: "✅ Harmonious",
+    tidakRukun: "❌ Not Harmonious",
+    benarJawaban: "Correct!",
+    salahJawaban: "Not quite right.",
+    lanjutKartu: "Next →",
+    selesaiB1: "Round 1 complete! 🎉",
+    benarAnalisis: "Exactly right! 🎯",
+    salahAnalisis: "Not quite. Please reconsider each party's rights and duties.",
+    opsiMusyawarah: [
+      { teks: "A. Ban all villagers from dumping trash and fine offenders", benar: false, alasan: "Tends to be authoritarian and doesn't listen to villagers." },
+      { teks: "B. Weekly cooperation + build sorted trash bins + provide school education", benar: true, alasan: "Involves everyone, solves root causes, and is long-term." },
+      { teks: "C. Ask only the government to clean up, villagers don't need to bother", benar: false, alasan: "Doesn't involve villagers' responsibility." },
+      { teks: "D. Burn trash by the river to get rid of it quickly", benar: false, alasan: "Dangerous to health and environment." }
+    ],
+    alertNama: "Please fill in Name, School, and Class first!",
+    belumSelesai: "Complete Rounds 1-3 first to unlock the certificate.",
+    belumUsul: "Please write your proposal (min. 20 words) and your reasoning (min. 15 words)!",
+    kataTemplate: "Words: {n} / minimum 20",
+    alasanTemplate: "Words: {n} / minimum 15",
+    kataCukup: "✅ Enough!",
+    alasanCukup: "✅ Enough!"
+  }
+};
+
+/* ============================================
+   2. DATA BABAK 1 - 6 Kartu Situasi Desa Kaltim
+   ============================================ */
+const DATA_B1 = [
+  {
+    ikon: "🧹",
+    judul_id: "Gotong Royong Membersihkan Sungai",
+    judul_en: "Cleaning the River Together",
+    teks_id: "Warga desa bersama-sama membersihkan sampah di tepi Sungai Mahakam setiap hari Minggu. Tua-muda saling membantu.",
+    teks_en: "Villagers clean the Mahakam riverbank together every Sunday. Old and young help each other.",
+    jawaban: true,
+    penjelasan_id: "✅ Ini adalah contoh rukun. Gotong royong membuat pekerjaan berat jadi ringan dan mempererat persaudaraan antar warga.",
+    penjelasan_en: "✅ This is harmony. Mutual cooperation makes heavy work light and strengthens bonds between villagers."
+  },
+  {
+    ikon: "🏥",
+    judul_id: "Mengantre dengan Tertib di Posyandu",
+    judul_en: "Orderly Queue at Health Post",
+    teks_id: "Ibu-ibu mengantre dengan sabar saat membawa balita ke posyandu. Mereka saling tersenyum dan mengobrol ramah.",
+    teks_en: "Mothers queue patiently when bringing toddlers to the health post. They smile and chat kindly.",
+    jawaban: true,
+    penjelasan_id: "✅ Mengantre dengan tertib adalah wujud menghargai orang lain dan menjaga ketertiban bersama.",
+    penjelasan_en: "✅ Queuing orderly shows respect for others and maintains shared order."
+  },
+  {
+    ikon: "🕌",
+    judul_id: "Menjaga Ketenangan di Sekitar Rumah Ibadah",
+    judul_en: "Keeping Quiet Around Places of Worship",
+    teks_id: "Anak-anak bermain dengan suara kecil saat ada tetangga yang sedang beribadah di masjid atau gereja.",
+    teks_en: "Children play quietly when neighbors are worshipping at the mosque or church.",
+    jawaban: true,
+    penjelasan_id: "✅ Menghormati tetangga yang berbeda agama adalah bentuk rukun dan toleransi yang sangat penting.",
+    penjelasan_en: "✅ Respecting neighbors of different religions is a very important form of harmony and tolerance."
+  },
+  {
+    ikon: "😠",
+    judul_id: "Bertengkar Karena Mainan",
+    judul_en: "Fighting Over Toys",
+    teks_id: "Dua anak saling dorong karena berebut sepeda di halaman balai desa. Mereka berteriak satu sama lain.",
+    teks_en: "Two children push each other over a bicycle in the village hall yard. They shout at each other.",
+    jawaban: false,
+    penjelasan_id: "❌ Bertengkar dan memaksa adalah perilaku tidak rukun. Lebih baik berbagi atau bermain bergantian.",
+    penjelasan_en: "❌ Fighting and forcing is not harmonious. Better to share or take turns."
+  },
+  {
+    ikon: "🎵",
+    judul_id: "Memutar Musik Keras di Malam Hari",
+    judul_en: "Loud Music at Night",
+    teks_id: "Seorang pemuda memutar musik sangat keras malam hari hingga tetangganya yang sedang istirahat terganggu.",
+    teks_en: "A youth plays music very loudly at night, disturbing neighbors who are resting.",
+    jawaban: false,
+    penjelasan_id: "❌ Hidup rukun berarti memperhatikan ketenangan tetangga. Musik keras di waktu istirahat mengganggu orang lain.",
+    penjelasan_en: "❌ Harmony means being considerate of neighbors' peace. Loud music during rest time disturbs others."
+  },
+  {
+    ikon: "🌾",
+    judul_id: "Membantu Tetangga Menuai Padi",
+    judul_en: "Helping Neighbors Harvest Rice",
+    teks_id: "Warga dari suku Dayak, Kutai, dan Banjar saling membantu saat musim panen padi di sawah.",
+    teks_en: "Villagers from Dayak, Kutai, and Banjar backgrounds help each other during the rice harvest season.",
+    jawaban: true,
+    penjelasan_id: "✅ Berbeda suku tetap saling membantu adalah wujud rukun yang indah dalam keberagaman.",
+    penjelasan_en: "✅ Helping each other across ethnic lines is a beautiful form of harmony in diversity."
+  }
+];
+
+/* ============================================
+   3. DATA BABAK 2 - 8 Kartu Hak vs Kewajiban
+   ============================================ */
+const DATA_B2 = [
+  { teks_id: "Mendapat pendidikan di sekolah", teks_en: "Receiving education at school", jenis: "hak", ikon: "📚" },
+  { teks_id: "Menjaga kebersihan kelas", teks_en: "Keeping the classroom clean", jenis: "kewajiban", ikon: "🧹" },
+  { teks_id: "Mendapat perlakuan adil dari guru", teks_en: "Receiving fair treatment from teachers", jenis: "hak", ikon: "⚖️" },
+  { teks_id: "Mengerjakan PR tepat waktu", teks_en: "Doing homework on time", jenis: "kewajiban", ikon: "✏️" },
+  { teks_id: "Bermain di taman desa dengan aman", teks_en: "Playing safely in the village park", jenis: "hak", ikon: "🎡" },
+  { teks_id: "Mengikuti upacara bendera", teks_en: "Participating in flag ceremony", jenis: "kewajiban", ikon: "🇮🇩" },
+  { teks_id: "Mendapat pelayanan kesehatan di Puskesmas", teks_en: "Receiving healthcare at the clinic", jenis: "hak", ikon: "🏥" },
+  { teks_id: "Membayar iuran sampah desa", teks_en: "Paying village trash dues", jenis: "kewajiban", ikon: "💰" }
+];
+
+/* ============================================
+   4. DATA BABAK 3 - 3 Studi Kasus Konflik
+   ============================================ */
+const DATA_B3 = [
+  {
+    ikon: "🌙",
+    judul_id: "Konflik Jadwal Ronda Malam",
+    judul_en: "Night Patrol Schedule Conflict",
+    teks_id: "Di RT 3 Desa Tepian Mahakam, Pak Ahmad menolak ikut ronda malam karena ia bekerja sebagai nelayan yang harus berangkat subuh. Namun, beberapa warga marah dan menuduh Pak Ahmad tidak peduli dengan keamanan desa.",
+    teks_en: "In RT 3, Mr. Ahmad refuses night patrol because he's a fisherman who must leave at dawn. Some villagers are angry and accuse him of not caring about village security.",
+    opsi: [
+      {
+        teks_id: "Pak Ahmad harus tetap ikut ronda walau lelah",
+        teks_en: "Mr. Ahmad must patrol even if tired",
+        benar: false,
+        alasan_id: "Ini tidak adil karena mengabaikan hak Pak Ahmad untuk beristirahat setelah bekerja.",
+        alasan_en: "Unfair because it ignores Mr. Ahmad's right to rest after work."
+      },
+      {
+        teks_id: "Warga yang marah benar, Pak Ahmad harus dihukum",
+        teks_en: "The angry villagers are right, Mr. Ahmad should be punished",
+        benar: false,
+        alasan_id: "Menghukum tidak menyelesaikan masalah dan mengabaikan kewajiban warga lain untuk memahami.",
+        alasan_en: "Punishing doesn't solve the problem and ignores others' duty to understand."
+      },
+      {
+        teks_id: "Pak Ahmad diganti jadwalnya ke siang hari menjaga pos, agar hak dan kewajibannya seimbang",
+        teks_en: "Mr. Ahmad's schedule changed to daytime post duty, balancing rights and duties",
+        benar: true,
+        alasan_id: "Solusi ini adil: Pak Ahmad tetap memenuhi kewajiban menjaga desa, dan haknya beristirahat dihormati.",
+        alasan_en: "Fair: Mr. Ahmad still fulfills his duty to guard the village, and his right to rest is respected."
+      },
+      {
+        teks_id: "Pak Ahmad dikeluarkan dari RT saja",
+        teks_en: "Just remove Mr. Ahmad from the neighborhood",
+        benar: false,
+        alasan_id: "Sangat tidak adil dan melanggar hak warga untuk tinggal di desanya sendiri.",
+        alasan_en: "Very unfair and violates the citizen's right to live in their own village."
+      }
+    ]
+  },
+  {
+    ikon: "⚽",
+    judul_id: "Pemakaian Lapangan Desa",
+    judul_en: "Village Field Usage",
+    teks_id: "Lapangan desa ingin dipakai anak-anak untuk main sepak bola sore hari, tapi ibu-ibu PKK juga ingin memakai lapangan untuk senam bersama. Kedua kelompok saling ngotot.",
+    teks_en: "Children want to use the village field for football in the afternoon, but the PKK women also want to use it for group exercise. Both groups insist.",
+    opsi: [
+      {
+        teks_id: "Anak-anak saja yang boleh pakai, ibu-ibu di rumah",
+        teks_en: "Only children use it, mothers stay home",
+        benar: false,
+        alasan_id: "Mengabaikan hak ibu-ibu untuk berolahraga bersama.",
+        alasan_en: "Ignores mothers' right to exercise together."
+      },
+      {
+        teks_id: "Diadakan musyawarah untuk bagi jadwal: senam pagi, bola sore",
+        teks_en: "Hold a discussion to share schedule: exercise morning, football afternoon",
+        benar: true,
+        alasan_id: "Musyawarah menyelesaikan masalah dengan adil, memenuhi hak kedua pihak secara bergantian.",
+        alasan_en: "Deliberation solves the problem fairly, fulfilling both sides' rights in turns."
+      },
+      {
+        teks_id: "Ibu-ibu saja yang boleh pakai, anak-anak main di jalan",
+        teks_en: "Only mothers use it, children play on the street",
+        benar: false,
+        alasan_id: "Selain tidak adil, juga membahayakan anak-anak bermain di jalan.",
+        alasan_en: "Besides being unfair, it's also dangerous for children to play on the street."
+      },
+      {
+        teks_id: "Lapangan dikunci saja agar tidak ada yang ribut",
+        teks_en: "Just lock the field so no one argues",
+        benar: false,
+        alasan_id: "Menghalangi hak semua warga untuk menggunakan fasilitas umum.",
+        alasan_en: "Blocks all citizens' right to use public facilities."
+      }
+    ]
+  },
+  {
+    ikon: "🎉",
+    judul_id: "Perayaan Hari Besar yang Berbeda",
+    judul_en: "Different Holiday Celebrations",
+    teks_id: "Menjelang Natal, warga Kristen ingin memasang hiasan di balai desa. Namun beberapa warga lain keberatan karena merasa bukan tradisi mereka. Suasana desa jadi tegang.",
+    teks_en: "Before Christmas, Christian villagers want to put decorations in the village hall. Some other villagers object because it's not their tradition. The village gets tense.",
+    opsi: [
+      {
+        teks_id: "Hiasan dilarang agar tidak ada yang tersinggung",
+        teks_en: "Decorations banned to avoid offense",
+        benar: false,
+        alasan_id: "Melarang hak warga untuk merayakan agamanya adalah pelanggaran toleransi.",
+        alasan_en: "Banning citizens' right to celebrate their religion violates tolerance."
+      },
+      {
+        teks_id: "Hiasan dipasang paksa walau ada yang keberatan",
+        teks_en: "Force decorations despite objections",
+        benar: false,
+        alasan_id: "Memaksakan tanpa dialog juga tidak menghargai perasaan warga lain.",
+        alasan_en: "Forcing without dialogue also disrespects others' feelings."
+      },
+      {
+        teks_id: "Musyawarah bersama: hiasan dipasang di area tertentu, warga lain juga dilibatkan membantu",
+        teks_en: "Joint discussion: decorations in specific area, other villagers invited to help",
+        benar: true,
+        alasan_id: "Solusi ini menghormati hak beragama sekaligus kewajiban saling menghargai antar warga.",
+        alasan_en: "This respects religious rights and the duty to respect each other."
+      },
+      {
+        teks_id: "Warga Kristen disuruh pindah saja",
+        teks_en: "Tell Christians to move away",
+        benar: false,
+        alasan_id: "Sangat tidak adil dan melanggar hak asasi warga negara.",
+        alasan_en: "Very unfair and violates citizens' basic rights."
+      }
+    ]
+  }
+];
+
+/* ============================================
+   5. STATE APLIKASI
+   ============================================ */
+const state = {
+  bahasa: "id",
+  mute: false,
+  pengguna: { nama: "", sekolah: "", kelas: "" },
+  skor: 0,
+  babakSelesai: [false, false, false, false],
+  babak1: { idx: 0, benar: 0 },
+  babak2: { benar: 0, total: DATA_B2.length },
+  babak3: { idx: 0, benar: 0 },
+  babak4: { usul: "", alasan: "", opsiBenar: false }
+};
+
+/* ============================================
+   6. SISTEM AUDIO (Web Audio API)
+   ============================================ */
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) {
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+    catch(e) { audioCtx = null; }
+  }
+}
+
+function playTone(freq, dur, type = 'sine', vol = 0.15) {
+  if (state.mute || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(); osc.stop(audioCtx.currentTime + dur);
+  } catch(e) {}
+}
+
+function sfxBenar() {
+  playTone(523.25, 0.15, 'sine', 0.12);
+  setTimeout(() => playTone(659.25, 0.15, 'sine', 0.12), 100);
+  setTimeout(() => playTone(783.99, 0.25, 'sine', 0.12), 200);
+}
+function sfxSalah() { playTone(220, 0.3, 'sawtooth', 0.08); }
+function sfxKlik() { playTone(440, 0.08, 'square', 0.06); }
+function sfxSelesai() {
+  [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    setTimeout(() => playTone(f, 0.25, 'sine', 0.1), i * 120);
+  });
+}
+function sfxSukses() {
+  [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+    setTimeout(() => playTone(f, 0.3, 'triangle', 0.12), i * 150);
+  });
+}
+
+/* ============================================
+   7. HELPER i18n
+   ============================================ */
+function t(kunci) { return I18N[state.bahasa][kunci] || kunci; }
+function terjemahkanUI() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (I18N[state.bahasa][k] !== undefined) el.innerHTML = I18N[state.bahasa][k];
+  });
+  document.querySelectorAll('[data-placeholder-i18n]').forEach(el => {
+    const k = el.getAttribute('data-placeholder-i18n');
+    if (I18N[state.bahasa][k] !== undefined) el.placeholder = I18N[state.bahasa][k];
+  });
+}
+
+/* ============================================
+   8. ANIMASI DAUN JATUH (Canvas)
+   ============================================ */
+const daunCanvas = document.getElementById('daunCanvas');
+const dCtx = daunCanvas.getContext('2d');
+let daunList = [];
+
+function resizeDaun() {
+  daunCanvas.width = window.innerWidth;
+  daunCanvas.height = window.innerHeight;
+}
+resizeDaun();
+window.addEventListener('resize', resizeDaun);
+
+function buatDaun() {
+  return {
+    x: Math.random() * daunCanvas.width,
+    y: -20,
+    vx: (Math.random() - 0.5) * 0.5,
+    vy: 0.3 + Math.random() * 0.7,
+    rot: Math.random() * Math.PI * 2,
+    vRot: (Math.random() - 0.5) * 0.02,
+    ukuran: 6 + Math.random() * 10,
+    warna: ['#8bb86e', '#a8c88a', '#f4c430', '#d4a373'][Math.floor(Math.random() * 4)]
+  };
+}
+
+for (let i = 0; i < 18; i++) daunList.push(buatDaun());
+
+function animasiDaun() {
+  dCtx.clearRect(0, 0, daunCanvas.width, daunCanvas.height);
+  daunList.forEach(d => {
+    d.x += d.vx + Math.sin(d.y * 0.02) * 0.4;
+    d.y += d.vy;
+    d.rot += d.vRot;
+    if (d.y > daunCanvas.height + 20) {
+      d.y = -20; d.x = Math.random() * daunCanvas.width;
+    }
+    dCtx.save();
+    dCtx.translate(d.x, d.y);
+    dCtx.rotate(d.rot);
+    dCtx.fillStyle = d.warna;
+    dCtx.globalAlpha = 0.75;
+    dCtx.beginPath();
+    dCtx.ellipse(0, 0, d.ukuran, d.ukuran * 0.5, 0, 0, Math.PI * 2);
+    dCtx.fill();
+    dCtx.strokeStyle = 'rgba(0,0,0,0.1)';
+    dCtx.lineWidth = 0.5;
+    dCtx.beginPath();
+    dCtx.moveTo(-d.ukuran, 0);
+    dCtx.lineTo(d.ukuran, 0);
+    dCtx.stroke();
+    dCtx.restore();
+  });
+  requestAnimationFrame(animasiDaun);
+}
+animasiDaun();
+
+/* ============================================
+   9. CONFETTI (Canvas)
+   ============================================ */
+const cCanvas = document.getElementById('confettiCanvas');
+const cCtx = cCanvas.getContext('2d');
+let confettiList = [];
+let confettiAktif = false;
+
+function resizeConfetti() {
+  cCanvas.width = window.innerWidth;
+  cCanvas.height = window.innerHeight;
+}
+resizeConfetti();
+window.addEventListener('resize', resizeConfetti);
+
+function mulaiConfetti(durasi = 3500) {
+  confettiList = [];
+  const warna = ['#f4c430', '#c1440e', '#3f6b3f', '#5a9e8f', '#e07856', '#d4a726'];
+  for (let i = 0; i < 120; i++) {
+    confettiList.push({
+      x: cCanvas.width / 2 + (Math.random() - 0.5) * 200,
+      y: cCanvas.height / 2,
+      vx: (Math.random() - 0.5) * 14,
+      vy: -Math.random() * 18 - 5,
+      rot: Math.random() * Math.PI * 2,
+      vRot: (Math.random() - 0.5) * 0.3,
+      ukuran: 6 + Math.random() * 6,
+      warna: warna[Math.floor(Math.random() * warna.length)],
+      hidup: true
+    });
+  }
+  confettiAktif = true;
+  setTimeout(() => { confettiAktif = false; confettiList = []; }, durasi);
+}
+
+function animasiConfetti() {
+  cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+  confettiList.forEach(c => {
+    if (!c.hidup) return;
+    c.x += c.vx;
+    c.vy += 0.4; c.y += c.vy;
+    c.rot += c.vRot;
+    if (c.y > cCanvas.height + 20) c.hidup = false;
+    cCtx.save();
+    cCtx.translate(c.x, c.y);
+    cCtx.rotate(c.rot);
+    cCtx.fillStyle = c.warna;
+    cCtx.fillRect(-c.ukuran / 2, -c.ukuran / 2, c.ukuran, c.ukuran * 1.5);
+    cCtx.restore();
+  });
+  requestAnimationFrame(animasiConfetti);
+}
+animasiConfetti();
+
+/* ============================================
+   10. NAVIGASI ANTAR LAYAR
+   ============================================ */
+function tampilkanLayar(id) {
+  document.querySelectorAll('.layar').forEach(l => l.classList.remove('aktif'));
+  document.getElementById(id).classList.add('aktif');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============================================
+   11. PETA BABAK - RENDER
+   ============================================ */
+const BABAK_INFO = [
+  { judul_id: "Mengenal Hidup Rukun", judul_en: "Knowing Harmony", desk_id: "6 kartu situasi rukun/tidak rukun khas desa Kaltim", desk_en: "6 harmony/non-harmony situation cards typical of East Kalimantan village", ikon: "🌿", level: "C1-C2" },
+  { judul_id: "Hak & Kewajiban Warga", judul_en: "Citizens' Rights & Duties", desk_id: "Pilahkan 8 kartu ke kolom Hak atau Kewajiban", desk_en: "Sort 8 cards into Rights or Duties columns", ikon: "⚖️", level: "C2-C3" },
+  { judul_id: "Menganalisis Konflik", judul_en: "Analyzing Conflicts", desk_id: "3 studi kasus konflik warga dengan alasan", desk_en: "3 citizen conflict cases with reasoning", ikon: "🔍", level: "C4" },
+  { judul_id: "Sidang Musyawarah", judul_en: "Deliberation Session", desk_id: "Tulis solusi + pilih keputusan paling adil", desk_en: "Write solution + choose fairest decision", ikon: "🗣️", level: "C5-C6 HOTS" }
+];
+
+function renderPeta() {
+  const grid = document.getElementById('petaGrid');
+  grid.innerHTML = '';
+  BABAK_INFO.forEach((b, i) => {
+    const tersedia = i === 0 || state.babakSelesai[i - 1];
+    const selesai = state.babakSelesai[i];
+    const kelas = `babak-kartu ${tersedia ? 'tersedia' : 'terkunci'} ${selesai ? 'selesai' : ''}`;
+    const judul = state.bahasa === 'id' ? b.judul_id : b.judul_en;
+    const desk = state.bahasa === 'id' ? b.desk_id : b.desk_en;
+    grid.innerHTML += `
+      <div class="${kelas}" data-babak="${i}">
+        ${selesai ? '<div class="bintang">⭐</div>' : (tersedia ? '' : '<div class="gembok">🔒</div>')}
+        <div class="babak-nomor">${i + 1}</div>
+        <div class="babak-ikon">${b.ikon}</div>
+        <h3>${judul}</h3>
+        <p>${desk}</p>
+        <div style="margin-top:10px; font-size:0.8rem; color:var(--merah-bata); font-weight:700;">${b.level}</div>
+      </div>
+    `;
+  });
+  grid.querySelectorAll('.babak-kartu').forEach(k => {
+    k.addEventListener('click', () => {
+      const i = parseInt(k.getAttribute('data-babak'));
+      const tersedia = i === 0 || state.babakSelesai[i - 1];
+      if (!tersedia) { sfxSalah(); return; }
+      sfxKlik();
+      if (i === 0) mulaiBabak1();
+      else if (i === 1) mulaiBabak2();
+      else if (i === 2) mulaiBabak3();
+      else if (i === 3) mulaiBabak4();
+    });
+  });
+}
+
+/* ============================================
+   12. BABAK 1 - LOGIC
+   ============================================ */
+function mulaiBabak1() {
+  state.babak1 = { idx: 0, benar: 0 };
+  tampilkanLayar('layarBabak1');
+  renderB1();
+}
+
+function renderB1() {
+  const data = DATA_B1[state.babak1.idx];
+  const judul = state.bahasa === 'id' ? data.judul_id : data.judul_en;
+  const teks = state.bahasa === 'id' ? data.teks_id : data.teks_en;
+  document.getElementById('idxB1').textContent = state.babak1.idx + 1;
+  document.getElementById('progB1').style.width = ((state.babak1.idx) / DATA_B1.length * 100) + '%';
+  document.getElementById('kartuB1').innerHTML = `
+    <div class="ikon-besar">${data.ikon}</div>
+    <h3>${judul}</h3>
+    <p class="deskripsi">${teks}</p>
+    <div class="pilihan-ganda">
+      <button class="btn-pilihan ruukun" onclick="jawabB1(true)">
+        ${t('rukun')}
+      </button>
+      <button class="btn-pilihan tidakruukun" onclick="jawabB1(false)">
+        ${t('tidakRukun')}
+      </button>
+    </div>
+    <div id="feedbackB1"></div>
+  `;
+}
+
+function jawabB1(jawabanUser) {
+  const data = DATA_B1[state.babak1.idx];
+  const benar = jawabanUser === data.jawaban;
+  const penjelasan = state.bahasa === 'id' ? data.penjelasan_id : data.penjelasan_en;
+  const btnBenar = document.querySelector(jawabanUser ? '.ruukun' : '.tidakruukun');
+  const btnSalah = document.querySelector(!jawabanUser ? '.ruukun' : '.tidakruukun');
+
+  document.querySelectorAll('.btn-pilihan').forEach(b => b.disabled = true);
+
+  if (benar) {
+    btnBenar.classList.add('benar');
+    state.skor += 10;
+    state.babak1.benar++;
+    sfxBenar();
+    document.getElementById('feedbackB1').innerHTML = `
+      <div class="feedback-box">
+        <strong>${t('benarJawaban')}</strong> ${penjelasan}
+      </div>
+    `;
+  } else {
+    btnBenar.classList.add('salah');
+    btnSalah.classList.add('benar');
+    sfxSalah();
+    document.getElementById('feedbackB1').innerHTML = `
+      <div class="feedback-box salah">
+        <strong>${t('salahJawaban')}</strong> ${penjelasan}
+      </div>
+    `;
+  }
+
+  updateSkor();
+
+  setTimeout(() => {
+    const tombol = document.createElement('button');
+    tombol.className = 'btn-primer mt-20';
+    tombol.innerHTML = state.babak1.idx === DATA_B1.length - 1
+      ? `🎉 ${t('selesaiB1')}`
+      : t('lanjutKartu');
+    tombol.onclick = () => {
+      sfxKlik();
+      if (state.babak1.idx === DATA_B1.length - 1) {
+        state.babakSelesai[0] = true;
+        sfxSukses();
+        mulaiConfetti();
+        document.getElementById('progB1').style.width = '100%';
+        setTimeout(() => {
+          tampilkanLayar('layarPeta');
+          renderPeta();
+        }, 800);
+      } else {
+        state.babak1.idx++;
+        renderB1();
+      }
+    };
+    document.getElementById('feedbackB1').appendChild(tombol);
+  }, 600);
+}
+
+/* ============================================
+   13. BABAK 2 - DRAG & DROP
+   ============================================ */
+function mulaiBabak2() {
+  state.babak2 = { benar: 0, total: DATA_B2.length };
+  tampilkanLayar('layarBabak2');
+  renderB2();
+}
+
+function renderB2() {
+  const pool = document.getElementById('poolKartu');
+  const zonaHak = document.getElementById('zonaHak');
+  const zonaKew = document.getElementById('zonaKewajiban');
+  pool.innerHTML = ''; zonaHak.innerHTML = ''; zonaKew.innerHTML = '';
+  document.getElementById('hitungB2').textContent = '0';
+  document.getElementById('progB2').style.width = '0%';
+  document.getElementById('btnLanjutB2').classList.add('hidden');
+
+  // Acak urutan
+  const acak = [...DATA_B2].sort(() => Math.random() - 0.5);
+  acak.forEach((d, i) => {
+    const teks = state.bahasa === 'id' ? d.teks_id : d.teks_en;
+    const kartu = document.createElement('div');
+    kartu.className = 'kartu-drag';
+    kartu.draggable = true;
+    kartu.setAttribute('data-idx', DATA_B2.indexOf(d));
+    kartu.setAttribute('data-jawaban', d.jenis);
+    kartu.innerHTML = `<span style="font-size:1.3rem">${d.ikon}</span> <span>${teks}</span>`;
+    setupDrag(kartu);
+    pool.appendChild(kartu);
+  });
+
+  setupDrop(zonaHak);
+  setupDrop(zonaKew);
+}
+
+function setupDrag(el) {
+  el.addEventListener('dragstart', e => {
+    el.classList.add('dragging');
+    e.dataTransfer.setData('text/plain', el.getAttribute('data-idx'));
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+
+  // Touch support
+  let touchClone = null;
+  el.addEventListener('touchstart', e => {
+    el.classList.add('dragging');
+    const touch = e.touches[0];
+    touchClone = el.cloneNode(true);
+    touchClone.style.position = 'fixed';
+    touchClone.style.pointerEvents = 'none';
+    touchClone.style.zIndex = '9999';
+    touchClone.style.opacity = '0.8';
+    touchClone.style.width = el.offsetWidth + 'px';
+    document.body.appendChild(touchClone);
+    touchClone.style.left = (touch.clientX - 30) + 'px';
+    touchClone.style.top = (touch.clientY - 20) + 'px';
+  }, { passive: true });
+
+  el.addEventListener('touchmove', e => {
+    if (!touchClone) return;
+    const touch = e.touches[0];
+    touchClone.style.left = (touch.clientX - 30) + 'px';
+    touchClone.style.top = (touch.clientY - 20) + 'px';
+    document.querySelectorAll('.zona-drop').forEach(z => z.classList.remove('over'));
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (target && target.classList.contains('zona-drop')) target.classList.add('over');
+    e.preventDefault();
+  }, { passive: false });
+
+  el.addEventListener('touchend', e => {
+    if (!touchClone) return;
+    const touch = e.changedTouches[0];
+    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+    if (target) {
+      const zona = target.closest('.zona-drop');
+      if (zona) prosesDrop(zona, el);
+    }
+    touchClone.remove();
+    touchClone = null;
+    el.classList.remove('dragging');
+    document.querySelectorAll('.zona-drop').forEach(z => z.classList.remove('over'));
+  });
+}
+
+function setupDrop(zona) {
+  zona.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    zona.classList.add('over');
+  });
+  zona.addEventListener('dragleave', () => zona.classList.remove('over'));
+  zona.addEventListener('drop', e => {
+    e.preventDefault();
+    zona.classList.remove('over');
+    const idx = e.dataTransfer.getData('text/plain');
+    const kartu = document.querySelector(`.kartu-drag[data-idx="${idx}"]`);
+    if (kartu) prosesDrop(zona, kartu);
+  });
+}
+
+function prosesDrop(zona, kartu) {
+  const jenisZona = zona.getAttribute('data-jenis');
+  const jawabanKartu = kartu.getAttribute('data-jawaban');
+  const benar = jenisZona === jawabanKartu;
+  kartu.classList.remove('dragging');
+  kartu.draggable = false;
+
+  if (benar) {
+    kartu.classList.add('benar');
+    state.babak2.benar++;
+    state.skor += 10;
+    sfxBenar();
+  } else {
+    kartu.classList.add('salah');
+    sfxSalah();
+    // Kembalikan ke pool setelah delay
+    setTimeout(() => {
+      kartu.classList.remove('salah');
+      kartu.draggable = true;
+      document.getElementById('poolKartu').appendChild(kartu);
+    }, 1500);
+  }
+
+  if (benar) zona.appendChild(kartu);
+
+  document.getElementById('hitungB2').textContent = state.babak2.benar;
+  updateSkor();
+
+  // Cek selesai
+  if (state.babak2.benar === state.babak2.total) {
+    document.getElementById('progB2').style.width = '100%';
+    document.getElementById('btnLanjutB2').classList.remove('hidden');
+    sfxSukses();
+  }
+}
+
+document.getElementById('btnLanjutB2').addEventListener('click', () => {
+  sfxKlik();
+  state.babakSelesai[1] = true;
+  mulaiConfetti();
+  setTimeout(() => { tampilkanLayar('layarPeta'); renderPeta(); }, 600);
+});
+
+/* ============================================
+   14. BABAK 3 - STUDI KASUS
+   ============================================ */
+function mulaiBabak3() {
+  state.babak3 = { idx: 0, benar: 0 };
+  tampilkanLayar('layarBabak3');
+  renderB3();
+}
+
+function renderB3() {
+  const data = DATA_B3[state.babak3.idx];
+  const judul = state.bahasa === 'id' ? data.judul_id : data.judul_en;
+  const teks = state.bahasa === 'id' ? data.teks_id : data.teks_en;
+  const huruf = ['A', 'B', 'C', 'D'];
+
+  document.getElementById('idxB3').textContent = state.babak3.idx + 1;
+  document.getElementById('progB3').style.width = ((state.babak3.idx) / DATA_B3.length * 100) + '%';
+
+  document.getElementById('kasusBox').innerHTML = `
+    <div class="kasus-visual">${data.ikon}</div>
+    <h3 style="margin-bottom:12px;">${judul}</h3>
+    <div class="kasus-teks">${teks}</div>
+    <h4 style="color:var(--cokelat-kayu); margin-bottom:12px;">
+      ${state.bahasa === 'id' ? 'Pilih jawaban yang paling tepat:' : 'Choose the most appropriate answer:'}
+    </h4>
+    <div class="opsi-list" id="opsiListB3">
+      ${data.opsi.map((o, i) => {
+        const oTeks = state.bahasa === 'id' ? o.teks_id : o.teks_en;
+        return `
+          <button class="opsi-btn" onclick="jawabB3(${i})">
+            <span class="opsi-huruf">${huruf[i]}</span>
+            <span>${oTeks}</span>
+          </button>
+        `;
+      }).join('')}
+    </div>
+    <div id="feedbackB3"></div>
+  `;
+}
+
+function jawabB3(idxJawaban) {
+  const data = DATA_B3[state.babak3.idx];
+  const opsi = data.opsi[idxJawaban];
+  const benar = opsi.benar;
+  const alasan = state.bahasa === 'id' ? opsi.alasan_id : opsi.alasan_en;
+
+  const btns = document.querySelectorAll('#opsiListB3 .opsi-btn');
+  btns.forEach((b, i) => {
+    b.disabled = true;
+    if (data.opsi[i].benar) b.classList.add('benar');
+    else if (i === idxJawaban) b.classList.add('salah');
+  });
+
+  if (benar) {
+    state.skor += 20;
+    state.babak3.benar++;
+    sfxBenar();
+    document.getElementById('feedbackB3').innerHTML = `
+      <div class="feedback-box">
+        <strong>${t('benarAnalisis')}</strong> ${alasan}
+      </div>
+    `;
+  } else {
+    sfxSalah();
+    const benarAlasan = state.bahasa === 'id' ? data.opsi.find(o => o.benar).alasan_id : data.opsi.find(o => o.benar).alasan_en;
+    document.getElementById('feedbackB3').innerHTML = `
+      <div class="feedback-box salah">
+        <strong>${t('salahAnalisis')}</strong> ${benarAlasan}
+      </div>
+    `;
+  }
+  updateSkor();
+
+  setTimeout(() => {
+    const tombol = document.createElement('button');
+    tombol.className = 'btn-primer mt-20';
+    tombol.innerHTML = state.babak3.idx === DATA_B3.length - 1
+      ? `🎉 ${state.bahasa === 'id' ? 'Selesai Babak 3!' : 'Round 3 complete!'}`
+      : t('lanjutKartu');
+    tombol.onclick = () => {
+      sfxKlik();
+      if (state.babak3.idx === DATA_B3.length - 1) {
+        state.babakSelesai[2] = true;
+        sfxSukses();
+        mulaiConfetti();
+        document.getElementById('progB3').style.width = '100%';
+        setTimeout(() => { tampilkanLayar('layarPeta'); renderPeta(); }, 800);
+      } else {
+        state.babak3.idx++;
+        renderB3();
+      }
+    };
+    document.getElementById('feedbackB3').appendChild(tombol);
+  }, 600);
+}
+
+/* ============================================
+   15. BABAK 4 - MUSYAWARAH
+   ============================================ */
+function mulaiBabak4() {
+  state.babak4 = { usul: '', alasan: '', opsiBenar: false };
+  tampilkanLayar('layarBabak4');
+  renderB4();
+}
+
+function renderB4() {
+  const opsiContainer = document.getElementById('opsiMusyawarah');
+  const opsi = state.bahasa === 'id'
+    ? I18N.id.opsiMusyawarah
+    : I18N.en.opsiMusyawarah;
+  opsiContainer.innerHTML = opsi.map((o, i) => `
+    <button class="opsi-btn" data-idx="${i}" onclick="pilihOpsiB4(${i}, ${o.benar})">
+      <span class="opsi-huruf">${String.fromCharCode(65 + i)}</span>
+      <span>${o.teks}</span>
+    </button>
+  `).join('');
+
+  document.getElementById('usulMurid').value = state.babak4.usul;
+  document.getElementById('alasanMusyawarah').value = state.babak4.alasan;
+  updateCounter('usulMurid', 'kataCounter', 20, 'kataTemplate');
+  updateCounter('alasanMusyawarah', 'alasanCounter', 15, 'alasanTemplate');
+}
+
+function pilihOpsiB4(idx, benar) {
+  document.querySelectorAll('#opsiMusyawarah .opsi-btn').forEach(b => {
+    b.classList.remove('benar', 'salah');
+  });
+  const tombol = document.querySelector(`#opsiMusyawarah [data-idx="${idx}"]`);
+  if (benar) {
+    tombol.classList.add('benar');
+    state.babak4.opsiBenar = true;
+    state.skor += 30;
+    sfxBenar();
+  } else {
+    tombol.classList.add('salah');
+    state.babak4.opsiBenar = false;
+    sfxSalah();
+  }
+  updateSkor();
+}
+
+function hitungKata(teks) {
+  return teks.trim().split(/\s+/).filter(w => w.length > 0).length;
+}
+
+function updateCounter(idTextarea, idCounter, min, templateKey) {
+  const teks = document.getElementById(idTextarea).value;
+  const jumlah = hitungKata(teks);
+  const counter = document.getElementById(idCounter);
+  const template = t(templateKey);
+  counter.innerHTML = template.replace('{n}', jumlah);
+  if (jumlah >= min) {
+    counter.classList.add('cukup');
+    counter.innerHTML += ' ' + (templateKey === 'kataTemplate' ? t('kataCukup') : t('alasanCukup'));
+  } else {
+    counter.classList.remove('cukup');
+  }
+}
+
+document.getElementById('usulMurid').addEventListener('input', e => {
+  state.babak4.usul = e.target.value;
+  updateCounter('usulMurid', 'kataCounter', 20, 'kataTemplate');
+});
+document.getElementById('alasanMusyawarah').addEventListener('input', e => {
+  state.babak4.alasan = e.target.value;
+  updateCounter('alasanMusyawarah', 'alasanCounter', 15, 'alasanTemplate');
+});
+
+document.getElementById('btnSelesaiB4').addEventListener('click', () => {
+  const jmlUsul = hitungKata(state.babak4.usul);
+  const jmlAlasan = hitungKata(state.babak4.alasan);
+  if (jmlUsul < 20 || jmlAlasan < 15) {
+    alert(t('belumUsul'));
+    sfxSalah();
+    return;
+  }
+  if (!state.babak4.opsiBenar) {
+    alert(state.bahasa === 'id' ? 'Pilih dulu opsi keputusan musyawarah!' : 'Please choose a deliberation decision first!');
+    sfxSalah();
+    return;
+  }
+  state.babakSelesai[3] = true;
+  state.skor += 40; // bonus menulis usul
+  sfxSukses();
+  mulaiConfetti(5000);
+  updateSkor();
+  setTimeout(() => { renderSertifikat(); tampilkanLayar('layarSertifikat'); }, 1000);
+});
+
+/* ============================================
+   16. SERTIFIKAT
+   ============================================ */
+function renderSertifikat() {
+  document.getElementById('namaSertifikat').textContent = state.pengguna.nama || '—';
+  document.getElementById('sekolahSertifikat').textContent = state.pengguna.sekolah || '—';
+  document.getElementById('kelasSertifikat').textContent = state.pengguna.kelas || '—';
+  document.getElementById('totalSkor').textContent = state.skor;
+  const jml = state.babakSelesai.filter(b => b).length;
+  document.getElementById('jmlBabak').textContent = jml + '/4';
+  document.getElementById('isiUsulan').textContent = state.babak4.usul || '—';
+  document.getElementById('isiAlasan').textContent = state.babak4.alasan || '—';
+  const tgl = new Date().toLocaleDateString(state.bahasa === 'id' ? 'id-ID' : 'en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+  document.getElementById('tglSertifikat').textContent = tgl;
+}
+
+document.getElementById('btnSertifikat').addEventListener('click', () => {
+  const jml = state.babakSelesai.filter(b => b).length;
+  if (jml < 4) {
+    alert(t('belumSelesai'));
+    sfxSalah();
+    return;
+  }
+  sfxKlik();
+  renderSertifikat();
+  tampilkanLayar('layarSertifikat');
+  mulaiConfetti(4000);
+});
+
+document.getElementById('btnCetak').addEventListener('click', () => {
+  sfxKlik();
+  window.print();
+});
+
+document.getElementById('btnMainLagi').addEventListener('click', () => {
+  sfxKlik();
+  if (!confirm(state.bahasa === 'id' ? 'Yakin mau mulai lagi? Progres akan direset.' : 'Sure you want to start over? Progress will reset.')) return;
+  state.skor = 0;
+  state.babakSelesai = [false, false, false, false];
+  state.babak4 = { usul: '', alasan: '', opsiBenar: false };
+  updateSkor();
+  tampilkanLayar('layarPeta');
+  renderPeta();
+});
+
+/* ============================================
+   17. SKOR & UTILITAS
+   ============================================ */
+function updateSkor() {
+  document.getElementById('skorAngka').textContent = state.skor;
+}
+
+/* ============================================
+   18. INIT & EVENT LISTENERS
+   ============================================ */
+document.getElementById('btnMulai').addEventListener('click', () => {
+  initAudio();
+  const nama = document.getElementById('inputNama').value.trim();
+  const sekolah = document.getElementById('inputSekolah').value.trim();
+  const kelas = document.getElementById('inputKelas').value.trim();
+  if (!nama || !sekolah || !kelas) {
+    alert(t('alertNama'));
+    sfxSalah();
+    return;
+  }
+  state.pengguna = { nama, sekolah, kelas };
+  document.getElementById('namaPengguna').textContent = nama;
+  document.getElementById('namaBox').classList.remove('hidden');
+  document.getElementById('skorBox').classList.remove('hidden');
+  sfxSukses();
+  tampilkanLayar('layarPeta');
+  renderPeta();
+});
+
+document.getElementById('btnBahasa').addEventListener('click', () => {
+  initAudio(); sfxKlik();
+  state.bahasa = state.bahasa === 'id' ? 'en' : 'id';
+  document.documentElement.lang = state.bahasa;
+  terjemahkanUI();
+  renderPeta();
+  // Re-render babak yang aktif jika ada
+  const layarAktif = document.querySelector('.layar.aktif').id;
+  if (layarAktif === 'layarBabak1') renderB1();
+  else if (layarAktif === 'layarBabak2') renderB2();
+  else if (layarAktif === 'layarBabak3') renderB3();
+  else if (layarAktif === 'layarBabak4') renderB4();
+  else if (layarAktif === 'layarSertifikat') renderSertifikat();
+});
+
+document.getElementById('btnMute').addEventListener('click', () => {
+  initAudio();
+  state.mute = !state.mute;
+  document.getElementById('btnMute').textContent = state.mute ? '🔇' : '🔊';
+  if (!state.mute) sfxKlik();
+});
+
+// Init awal
+terjemahkanUI();
+
+// Prevent zoom on double-tap di mobile
+let lastTouch = 0;
+document.addEventListener('touchend', e => {
+  const now = Date.now();
+  if (now - lastTouch < 300) e.preventDefault();
+  lastTouch = now;
+}, { passive: false });
+</script>
+</body>
+</html>
